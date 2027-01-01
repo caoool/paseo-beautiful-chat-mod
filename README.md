@@ -284,7 +284,8 @@ which has no `localStorage`.
 
 ## Smart grouping
 
-On desktop and web, **Settings → Plugins → Paseo Beautiful Chat Mod → Timeline → Smart grouping** is on by default.
+On desktop and web, **Smart grouping** and **Include failed calls** are on by default.
+Find both under **Settings → Plugins → Paseo Beautiful Chat Mod → Timeline**.
 For the most complete view, set Paseo's **Chat display** to **Full**. A run of two or more
 finished cards becomes one line, even when each card has its own turn footer. The line updates
 as new calls finish. Its label follows Paseo's UI font and size. Expand the line to inspect
