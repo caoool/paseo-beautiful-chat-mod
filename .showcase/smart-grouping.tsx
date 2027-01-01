@@ -13,7 +13,7 @@ const colors = {
   statusSuccess: "#4cb782", statusWarning: "#d9a53f", statusDanger: "#f2555a",
 };
 
-type Row = ToolCallSourceItem & { id: string; agent?: string; index?: number; nested?: boolean; size?: number };
+type Row = ToolCallSourceItem & { id: string; agent?: string; index?: number; nested?: boolean; size?: number; noFooter?: boolean };
 
 function note(id: string, name = "Bash", label = "npm run typecheck"): Row {
   return { id, name, status: "completed", detail: { type: "plain_text", label, text: "Completed" } };
@@ -39,6 +39,24 @@ function Card({ row }: { row: Row }) {
     : surface;
 }
 
+let forkClicks = 0;
+function Timing() {
+  return (
+    <footer data-testid="turn-footer" style={{ marginTop: 20, paddingInline: 8, color: colors.foregroundMuted }}>
+      <div style={{ display: "flex", gap: 8, minHeight: 56, paddingBottom: 32, alignItems: "center" }}>
+        <button type="button" aria-label="Fork" onClick={() => forkClicks++}
+          style={{ display: "flex", color: "inherit", padding: 0, border: 0, background: "none" }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 9V4h5M4 4l9 9v7M14 9l5-5m-5 0h5v5" />
+          </svg>
+        </button>
+        <span style={{ fontSize: 13 }} data-testid="turn-footer-timing-label">11:42 AM</span>
+      </div>
+    </footer>
+  );
+}
+
 function Chat({ rows }: { rows: Row[] }) {
   return (
     <div data-testid="agent-chat-scroll" style={{ padding: "0 17px" }}>
@@ -49,8 +67,7 @@ function Chat({ rows }: { rows: Row[] }) {
             <div style={{ padding: "0 8px" }}>
               {row.name === "reply" ? <p>All checks passed.</p> : <Card row={row} />}
             </div>
-            <footer data-testid="turn-footer" style={{ marginTop: 20, minHeight: 56,
-              paddingLeft: 8, color: colors.foregroundMuted, fontSize: 13 }}>⑂　11:42 AM</footer>
+            {!row.noFooter && <Timing />}
           </div>
         ))}
       </div>
@@ -96,7 +113,7 @@ async function test() {
   };
   if (location.hash === "#preview") {
     embedFonts();
-    const preview = [a, b, failed];
+    const preview = [a, { ...b, noFooter: true }, failed];
     await show(preview, preview);
     visible("button[data-bc-activity]")[1]!.click();
     await tick();
@@ -117,7 +134,7 @@ async function test() {
   check(visible("[data-bc-lines]").length === 1, "summary icon");
   summary().click();
   await tick();
-  check(visible("footer").length === 1 && visible("[data-bc-card]").length === 3, "restore all rows");
+  check(visible("footer").length === 3 && visible("[data-bc-card]").length === 3, "restore all rows");
   check(summary().getAttribute("aria-expanded") === "true", "expanded disclosure");
   check(visible("[data-bc-down]").length === 1, "disclosure direction");
   check(getComputedStyle(summary()).borderRadius === "9999px", "expanded pill");
@@ -125,8 +142,19 @@ async function test() {
   for (const [i, card] of cards.entries()) {
     check(card.getBoundingClientRect().left === contentLeft + 1, "rail offset");
     check(card.firstElementChild?.getBoundingClientRect().left === contentLeft + 21, "nested indent");
-    if (i) check(cards[i - 1]!.getBoundingClientRect().bottom === card.getBoundingClientRect().top, "continuous rail");
+    const time = visible("footer > div")[i]!.getBoundingClientRect();
+    check(time.left === contentLeft + 21 && time.height === 26, "compact timestamp geometry");
+    const face = card.firstElementChild!.firstElementChild!.getBoundingClientRect();
+    check(time.right === face.right && time.top - face.bottom === 8, "card to time gap");
+    if (i) check(face.top - visible("footer > div")[i - 1]!.getBoundingClientRect().bottom === 8,
+      "time to card gap");
   }
+  visible("footer button")[0]!.click();
+  check(forkClicks === 1, "preserve the host fork button");
+  await show([{ ...a, noFooter: true }, b, c]);
+  const faces = visible("[data-bc-card] > div > div");
+  check(faces[1]!.getBoundingClientRect().top - faces[0]!.getBoundingClientRect().bottom === 8,
+    "adjacent card gap without a footer");
   await show([a, b, c, note("d")]);
   check(summary().textContent?.startsWith("Ran 2 commands") && visible("[data-bc-card]").length === 4, "live append");
   summary().click();
@@ -168,7 +196,7 @@ async function test() {
   check(visible("button[data-bc-activity]").length === 2, "separate panes");
   visible("button[data-bc-activity]")[1]!.click();
   await tick();
-  check(visible("[data-bc-card]").length === 2 && visible("footer").length === 2, "expand just one pane");
+  check(visible("[data-bc-card]").length === 2 && visible("footer").length === 3, "expand just one pane");
 
   await show([{ ...a, index: 2 }, { ...b, index: 5 }]);
   check(visible("footer").length === 2, "virtual history gap");
@@ -195,7 +223,7 @@ async function test() {
   check(summary().textContent?.startsWith("Ran 121 commands"), "append to collapsed history");
   summary().click();
   await tick();
-  check(visible("[data-bc-card]").length === 123 && visible("footer").length === 1, "long history restored");
+  check(visible("[data-bc-card]").length === 123 && visible("footer").length === 123, "long history restored");
   summary().click();
   await tick();
   check(!document.querySelector("[data-bc-card]"), "release mounted details on collapse");
@@ -204,7 +232,7 @@ async function test() {
   await updateEnhancerPreferences({ smartGrouping: false });
   await tick();
   check(visible("footer").length === 3 && !document.querySelector("[data-bc-activity]"), "disable");
-  check(!document.querySelector("[data-bc-member],[data-bc-intermediate]"), "restore host rows");
+  check(!document.querySelector("[data-bc-member],[data-bc-expanded],[data-bc-timeline]"), "restore host rows");
   await updateEnhancerPreferences({ smartGrouping: true });
   await tick();
   check(summary().textContent === "运行了 1 个命令，收到了 1 条任务通知，并处理了 1 条智能体消息", "re-enable in Chinese");

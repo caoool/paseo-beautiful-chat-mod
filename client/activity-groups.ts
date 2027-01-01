@@ -37,11 +37,12 @@ function describe(group: Activity[], chinese: boolean) {
 
 const ROW = '[data-history-row-id][data-message-id][data-plugin-row="true"]';
 const CHAT = '[data-testid="agent-chat-scroll"]';
-// The host owns both the row gap and the turn footer. Leave the final footer
-// and the separate permissions area intact. Only the plugin's own cards indent.
+const FOOTER = '[data-testid="turn-footer"]:has([data-testid="turn-footer-timing-label"])';
+// Restyle the native timing slot in place. The original fork, copy, metrics
+// and duration controls stay interactive. Running and permission rows have no
+// timing label and keep their own layout.
 const RULES = `
 ${CHAT} ${ROW}[data-bc-member],
-${CHAT} ${ROW}[data-bc-intermediate] > [data-testid="turn-footer"],
 button[data-bc-activity="summary"] + [data-bc-card],
 button[data-bc-activity][hidden] { display: none !important }
 button[data-bc-activity]:not([hidden]) {
@@ -76,6 +77,28 @@ button:is([data-bc-activity="open"], [data-bc-activity="detail"]) + [data-bc-car
   display: flex; flex-direction: column; margin-left: 1px; border-left-style: solid;
   border-left-width: 1px; padding-left: 19px;
 }
+[data-bc-timeline] ${FOOTER} {
+  position: relative; margin-block: 0 !important; padding-block: 4px !important;
+  padding-inline: 8px !important; box-sizing: border-box;
+}
+[data-bc-timeline] [data-bc-expanded] > ${FOOTER} {
+  padding-left: 29px !important;
+}
+[data-bc-timeline] [data-bc-expanded] > ${FOOTER}::before {
+  content: ""; position: absolute; inset: 0 auto 0 9px; width: 1px;
+  background: var(--colors-border, #8882); pointer-events: none;
+}
+[data-bc-timeline] ${FOOTER} > div,
+[data-bc-timeline] [data-testid="bc-reply-time"] {
+  display: flex; align-items: center; box-sizing: border-box; min-height: 26px !important;
+  padding: 0 10px !important; border-radius: 10px; font-variant-numeric: tabular-nums;
+  background-color: color-mix(in srgb, var(--colors-foreground-muted, #879691) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--colors-foreground-muted, #879691) 14%, transparent);
+}
+[data-bc-timeline] ${FOOTER} > div:hover {
+  background-color: color-mix(in srgb, var(--colors-foreground-muted, #879691) 9%, transparent);
+}
+[data-bc-timeline] [data-testid="bc-reply-time"] { margin-block: 4px !important }
 `;
 
 type Mode = "member" | "summary" | "single" | "open" | "detail";
@@ -113,12 +136,38 @@ interface Activity {
 }
 
 const panes = new WeakMap<Element, ReturnType<typeof createPane>>();
+const styles = new WeakMap<Element, { users: number; sheet: HTMLStyleElement }>();
 
-function setView(entry: Activity, view: ActivityView, intermediate = false) {
+/** Keep time cards stable when the last group scrolls out but replies remain. */
+export function retainTimelineStyle(node: unknown) {
+  if (typeof Element === "undefined" || !(node instanceof Element)) return;
+  const chat = node.closest(CHAT);
+  if (!chat) return;
+  let current = styles.get(chat);
+  if (!current) {
+    const sheet = document.createElement("style");
+    sheet.textContent = RULES;
+    document.head.append(sheet);
+    chat.setAttribute("data-bc-timeline", "");
+    current = { sheet, users: 0 };
+    styles.set(chat, current);
+  }
+  const handle = current;
+  handle.users++;
+  return () => {
+    if (--handle.users) return;
+    handle.sheet.remove();
+    chat.removeAttribute("data-bc-timeline");
+    styles.delete(chat);
+  };
+}
+
+function setView(entry: Activity, view: ActivityView) {
   const { button, row, view: old } = entry;
   const header = view.mode === "open" || view.mode === "summary";
-  if (row.hasAttribute("data-bc-intermediate") !== intermediate) {
-    row.toggleAttribute("data-bc-intermediate", intermediate);
+  const expanded = view.mode === "open" || view.mode === "detail";
+  if (row.hasAttribute("data-bc-expanded") !== expanded) {
+    row.toggleAttribute("data-bc-expanded", expanded);
   }
   if (row.hasAttribute("data-bc-member") !== (view.mode === "member")) {
     row.toggleAttribute("data-bc-member", view.mode === "member");
@@ -147,9 +196,8 @@ function adjacent(left: Activity, right: Activity) {
 
 function createPane(parent: Element) {
   const rows = new Map<Element, Activity>();
-  const style = document.createElement("style");
-  style.textContent = RULES;
-  document.head.append(style);
+  const chat = parent.closest(CHAT)!;
+  const releaseStyle = retainTimelineStyle(parent);
   const language = readHostAppSettings().language;
   const chinese = /^zh\b/i.test(
     typeof language === "string" && language !== "system" ? language : navigator.language,
@@ -186,19 +234,17 @@ function createPane(parent: Element) {
     const anchor = open ? group[0]! : group[group.length - 1]!;
     const header: ActivityView = { mode: open ? "open" : "summary", ...describe(group, chinese) };
     for (const entry of group) {
-      setView(entry, entry === anchor ? header : open ? { mode: "detail" } : hiddenActivity,
-        open && entry !== group.at(-1));
+      setView(entry, entry === anchor ? header : open ? { mode: "detail" } : hiddenActivity);
     }
     return anchor.button;
   }
 
   function toggle(entry: Activity) {
-    const chat = parent.closest(CHAT);
     const top = entry.button.getBoundingClientRect().top;
     const next = paint(run(entry), entry.view?.mode !== "open");
     next.focus({ preventScroll: true });
     // Cards mount only on demand. Adjust the viewport after React commits them.
-    if (chat) requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       if (next.isConnected && !next.hidden) chat.scrollTop += next.getBoundingClientRect().top - top;
     });
   }
@@ -273,12 +319,12 @@ function createPane(parent: Element) {
         button.onclick = null;
         button.hidden = true;
         row.removeAttribute("data-bc-member");
-        row.removeAttribute("data-bc-intermediate");
+        row.removeAttribute("data-bc-expanded");
         rows.delete(row);
         if (rows.size) return schedule(row.previousElementSibling, row.nextElementSibling);
         children.disconnect();
         attributes.disconnect();
-        style.remove();
+        releaseStyle?.();
         panes.delete(parent);
       };
     },

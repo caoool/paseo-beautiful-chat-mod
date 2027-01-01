@@ -289,8 +289,8 @@ Find both under **Settings → Plugins → Paseo Beautiful Chat Mod → Timeline
 For the most complete view, set Paseo's **Chat display** to **Full**. A run of two or more
 finished cards becomes one line, even when each card has its own turn footer. The line updates
 as new calls finish. Its label follows Paseo's UI font and size. Expand the line to inspect
-the cards under a single indent rail. The last turn footer stays visible. Switch off Smart
-grouping to access every intermediate timestamp and fork action.
+the cards under a single indent rail. The latest time stays visible when folded.
+Expand the group to see each available timestamp and use its original fork and metrics controls.
 
 ![A summary of commands, an agent message and a task update, collapsed and expanded](docs/images/smart-grouping.png)
 
