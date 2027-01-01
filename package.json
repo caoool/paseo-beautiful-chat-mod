@@ -1,6 +1,6 @@
 {
   "name": "paseo-beautiful-chat-mod",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "private": true,
   "description": "Beautiful Chat with expandable cross-turn activity summaries for Paseo.",
   "license": "MIT",
