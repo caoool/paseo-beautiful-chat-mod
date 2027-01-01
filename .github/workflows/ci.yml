@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Check the Git installation inputs
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { statSync } = require('node:fs');
+          const manifest = require('./paseo-plugin.json');
+          assert.equal(manifest.id, require('./package.json').name);
+          assert.deepEqual(manifest.build, [['npm', 'ci', '--include=dev']]);
+          for (const path of ['index.client.tsx', 'index.server.ts', 'package-lock.json']) {
+            assert.ok(statSync(path).isFile(), path);
+          }
+          if (process.env.GITHUB_REF_TYPE === 'tag') {
+            assert.equal(process.env.GITHUB_REF_NAME, 'v' + require('./package.json').version);
+          }
+          JS
+
+      - name: Run the preparation command from paseo-plugin.json
+        run: npm ci --include=dev
+      - run: npm run typecheck
+      - run: npm test
+      - name: Exercise Smart Grouping in Chrome
+        if: matrix.node == 24 && hashFiles('test/smart-grouping.browser.cjs') != ''
+        run: node test/smart-grouping.browser.cjs
