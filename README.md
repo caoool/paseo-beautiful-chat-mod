@@ -1,4 +1,9 @@
-# Beautiful Chat
+# Paseo Beautiful Chat Mod
+
+This is [caoool's fork](https://github.com/caoool/paseo-beautiful-chat-mod) of
+[Beautiful Chat by ABorakati](https://github.com/ABorakati/beautiful-chat).
+It adds Smart Grouping to the chat timeline. [Install from GitHub](#install) or
+browse [tested releases](https://github.com/caoool/paseo-beautiful-chat-mod/releases).
 
 A Paseo plugin that redraws the Oh My Pi (OMP) chat stream: tool calls, reasoning, prompts, approvals,
 checklists, advisor notes, and retry/fallback telemetry. It replaces the host rendering of OMP
@@ -12,24 +17,21 @@ them.
 
 ## Install
 
-```bash
-paseo plugin install ABorakati/beautiful-chat
-```
-
-The bare `owner/slug` installs the **Paseo registry-pinned** revision (reviewed in
-[`getpaseo/plugins`](https://github.com/getpaseo/plugins)). Because Git registry entries are
-updated manually per release, `paseo plugin update beautiful-chat` tracks that registry pin rather
-than every commit on `main`.
-
-If you want the latest `main` directly from Git (skipping registry review and tracking the default
-branch on future `paseo plugin update` runs), install with the `git:` prefix instead:
+The daemon host needs Paseo `>=0.18.2`, Git and npm. If the original Beautiful Chat is
+active, disable it in **Settings → Plugins** first. Both plugins customize the same
+timeline rows. The fork has a separate ID, so you can keep the original installed.
 
 ```bash
-paseo plugin install git:ABorakati/beautiful-chat
+paseo plugin add git:caoool/paseo-beautiful-chat-mod
 ```
 
-The manifest requires Paseo `>=0.16.0`. Open **Settings → Plugins → Beautiful Chat** for the
-accent, fonts, frosted glass, and prompt bubble options.
+Open **Settings → Plugins → Paseo Beautiful Chat Mod** to customize the timeline. To switch
+back, disable `paseo-beautiful-chat-mod` and enable `beautiful-chat` on the same host.
+
+Direct GitHub installs use the fork's default branch and bypass the Paseo registry.
+Append `--ref <tag>` to the install command for a specific [release](https://github.com/caoool/paseo-beautiful-chat-mod/releases).
+Future `paseo plugin update paseo-beautiful-chat-mod` calls check the default branch unless you specify a ref again.
+See the [release guide](docs/releases.md) for CI and tagging.
 
 ---
 
@@ -200,7 +202,7 @@ usage. Attached images are drawn the same way, so pressing one opens Paseo's ima
 
 ![Prompt bubble](docs/images/user.png)
 
-Turn on **User Markdown** under **Settings → Plugins → Beautiful Chat → Prompts** to format
+Turn on **User Markdown** under **Settings → Plugins → Paseo Beautiful Chat Mod → Prompts** to format
 headings, lists, read-only checkboxes, quotes, links and code in sent prompts, including earlier
 messages. The compact layout keeps ordinary line breaks. **Copy prompt** copies the full Markdown
 source, even from a folded preview. The composer, sent text and history stay unchanged.
@@ -327,7 +329,7 @@ to the previous one, and Escape closes the bar.
 The bar searches only messages the chat has loaded. Scroll up first to include older history.
 
 To keep Paseo's native search, which also searches unloaded history, turn off **Assistant
-markdown** and **Enhanced prompt bubble** in **Settings -> Plugins -> Beautiful Chat**. Paseo then
+markdown** and **Enhanced prompt bubble** in **Settings -> Plugins -> Paseo Beautiful Chat Mod**. Paseo then
 draws replies and prompts itself, and Ctrl/Cmd+F opens Paseo's find instead of the plugin's bar.
 New messages follow the change.
 Tool, reasoning, and checklist cards keep the plugin's styling, so Paseo's find still cannot reveal a
@@ -492,7 +494,7 @@ host Rewind and Fork actions. Each entry names the evidence and the workaround t
 ## Project structure
 
 ```text
-beautiful-chat/
+paseo-beautiful-chat-mod/
   paseo-plugin.json          # Manifest: id and Paseo requirement
   index.client.tsx           # Timeline transformers, renderers, settings screen
   index.server.ts            # Daemon-side RPCs (file.reveal) and the presentation settings
@@ -516,10 +518,9 @@ beautiful-chat/
 ## Development
 
 ```bash
-npm install
+npm ci --include=dev
 npm run typecheck
 npm test
-paseo plugin reload beautiful-chat
 ```
 
 Rebuild the screenshots after a visual change:
