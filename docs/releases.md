@@ -8,7 +8,7 @@ The plugin's preparation command uses the committed lockfile on the daemon host.
 Branch pushes and pull requests run the [CI workflow](../.github/workflows/ci.yml) on
 Node.js 22, 24 and 26. It checks the manifest and entry points, runs the same
 `npm ci --include=dev` step as a Git install, then type-checks and runs the unit tests.
-The Node.js 24 job also runs the Smart Grouping browser test in Chrome when present.
+The Node.js 24 job also runs the Smart grouping browser test in Chrome with a pinned esbuild version.
 These checks leave Paseo's installed plugins untouched.
 
 ## Cut a release

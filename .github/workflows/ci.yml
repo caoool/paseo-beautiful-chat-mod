@@ -48,5 +48,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Exercise Smart Grouping in Chrome
-        if: matrix.node == 24 && hashFiles('test/smart-grouping.browser.cjs') != ''
-        run: node test/smart-grouping.browser.cjs
+        if: matrix.node == 24
+        run: npm exec --yes --package=esbuild@0.27.3 -- node test/smart-grouping.browser.cjs

@@ -1,5 +1,7 @@
 {
-  "id": "beautiful-chat",
+  "id": "paseo-beautiful-chat-mod",
+  "name": "Paseo Beautiful Chat Mod",
+  "description": "Group consecutive commands, agent messages and task updates across turns in Beautiful Chat.",
   "requirements": {
     "paseo": ">=0.18.2"
   },

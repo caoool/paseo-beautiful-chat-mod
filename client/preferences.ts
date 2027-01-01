@@ -193,7 +193,7 @@ export const DEFAULT_PREFERENCES: Readonly<EnhancerPreferences> = {
   assistantMarkdown: true,
   markdownVariant: "document",
   paseoToolFolding: false,
-  smartGrouping: false,
+  smartGrouping: true,
   overviewReasoning: true,
   collapseTools: [...COLLAPSIBLE_TOOL_GROUPS],
   collapseLineLimit: 0,

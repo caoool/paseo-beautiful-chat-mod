@@ -2,7 +2,7 @@
 
 This is [caoool's fork](https://github.com/caoool/paseo-beautiful-chat-mod) of
 [Beautiful Chat by ABorakati](https://github.com/ABorakati/beautiful-chat).
-It adds Smart Grouping to the chat timeline. [Install from GitHub](#install) or
+It enables [Smart grouping](#smart-grouping) by default. [Install from GitHub](#install) or
 browse [tested releases](https://github.com/caoool/paseo-beautiful-chat-mod/releases).
 
 A Paseo plugin that redraws the Oh My Pi (OMP) chat stream: tool calls, reasoning, prompts, approvals,
@@ -25,6 +25,7 @@ timeline rows. The fork has a separate ID, so you can keep the original installe
 paseo plugin add git:caoool/paseo-beautiful-chat-mod
 ```
 
+For cross-turn grouping, choose **Settings → Chat & panes → Chat display → Full**.
 Open **Settings → Plugins → Paseo Beautiful Chat Mod** to customize the timeline. To switch
 back, disable `paseo-beautiful-chat-mod` and enable `beautiful-chat` on the same host.
 
@@ -282,7 +283,7 @@ which has no `localStorage`.
 
 ## Smart grouping
 
-On desktop and web, enable **Settings → Plugins → Beautiful Chat → Timeline → Smart grouping**.
+On desktop and web, **Settings → Plugins → Paseo Beautiful Chat Mod → Timeline → Smart grouping** is on by default.
 For the most complete view, set Paseo's **Chat display** to **Full**. A run of two or more
 finished cards becomes one line, even when each card has its own turn footer. The line updates
 as new calls finish. Open it to inspect the original cards and timestamps.

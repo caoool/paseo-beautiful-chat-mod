@@ -1,8 +1,8 @@
 {
-  "name": "beautiful-chat",
-  "version": "0.5.2",
+  "name": "paseo-beautiful-chat-mod",
+  "version": "0.5.3",
   "private": true,
-  "description": "Paseo plugin: a beautiful chat for OMP tools, reasoning, prompts, and tasks",
+  "description": "Beautiful Chat with expandable cross-turn activity summaries for Paseo.",
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.cjs",

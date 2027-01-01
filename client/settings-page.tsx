@@ -524,7 +524,7 @@ export function BeautifulChatSettingsPage({ theme }: PluginSurfaceProps) {
     >
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground, fontFamily: tokens.fontUi }]}>
-          Beautiful Chat
+          Paseo Beautiful Chat Mod
         </Text>
         <Text style={[styles.description, { color: tokens.foregroundMuted, fontFamily: tokens.fontUi }]}>
           Changes save automatically on the selected host and apply to all its clients. Reload the
