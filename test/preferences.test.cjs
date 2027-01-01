@@ -128,6 +128,23 @@ test("smart grouping persists across web clients and can yield to host folding",
   assert.equal(server.values.preferences.paseoToolFolding, true);
 });
 
+test("failed detail folding defaults on and persists independently of grouping", async () => {
+  const server = host({ preferences: { smartGrouping: false, groupFailedCalls: false } });
+  const first = harness("web").preferences;
+  await first.initializeEnhancerPreferences(server.rpc);
+  assert.equal(first.getEnhancerPreferences().collapseFailedDetails, true);
+  await first.updateEnhancerPreferences({ collapseFailedDetails: false });
+  assert.deepEqual(server.values.preferences, {
+    smartGrouping: false, groupFailedCalls: false, collapseFailedDetails: false,
+  });
+  const next = harness("ios").preferences;
+  await next.initializeEnhancerPreferences(server.rpc);
+  await next.updateEnhancerPreferences({ smartGrouping: true, groupFailedCalls: true });
+  assert.equal(next.getEnhancerPreferences().collapseFailedDetails, false);
+  await next.resetEnhancerPreferences();
+  assert.equal(next.getEnhancerPreferences().collapseFailedDetails, true);
+});
+
 test("native writes survive a fresh client without localStorage", async () => {
   const server = host();
   const first = harness("ios").preferences;
