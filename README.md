@@ -244,7 +244,8 @@ Devicon brand marks, and the file-manager link.
 | Prompts | Enhanced prompt bubble | Show the plugin's prompt bubble (hydrating pasted screenshots from the daemon timeline on Paseo 0.20+). Replacing the bubble still hides Paseo's inline Rewind menu; disable this setting for Paseo's native bubble with Rewind. |
 | Prompts | User Markdown | Format expanded prompts independently of Assistant markdown. Off by default. Disabling Enhanced prompt bubble remembers this choice. |
 | Prompts | Long prompts | Fold prompts over 15 or 30 lines to an 8-line preview. Paseo's own bubble does not fold. |
-| Timeline | Smart grouping | Combine adjacent completed tool cards and notes across turns into an expandable summary on desktop and web. |
+| Timeline | Smart grouping | Combine adjacent finished tool cards and notes across turns into an expandable summary on desktop and web. |
+| Timeline | Include failed calls | Keep the failure count visible in red on a folded summary. Disable this to leave failed cards outside groups. |
 | Timeline | Collapse when finished | Choose shell, write, edit, read, and other tool groups independently. Failed calls and agent questions stay open. |
 | Timeline | Collapse length | Fold every selected card, or only cards over 10, 20, or 50 lines. |
 | Timeline | Open while running | Open tool cards while their calls run, then apply the collapse rules. Disable this setting to apply those rules from the start. |
@@ -286,18 +287,22 @@ which has no `localStorage`.
 On desktop and web, **Settings → Plugins → Paseo Beautiful Chat Mod → Timeline → Smart grouping** is on by default.
 For the most complete view, set Paseo's **Chat display** to **Full**. A run of two or more
 finished cards becomes one line, even when each card has its own turn footer. The line updates
-as new calls finish. Open it to inspect the original cards and timestamps.
+as new calls finish. Its label follows Paseo's UI font and size. Expand the line to inspect
+the cards under a single indent rail. The last turn footer stays visible. Switch off Smart
+grouping to access every intermediate timestamp and fork action.
 
 ![A summary of commands, an agent message and a task update, collapsed and expanded](docs/images/smart-grouping.png)
 
 The summary counts tool calls, including notes for agent messages and background tasks.
-Replies, prompts, active calls, failures, permission requests and other intervening rows split
-the group. Native apps keep the original cards. Enabling **Let Paseo fold tool calls** turns off
-smart grouping and vice versa.
+With **Include failed calls** enabled, even a single failed tool gets a summary with a red
+failure count. Open the summary to read the error. Replies, prompts, active calls, agent
+errors and permission requests split the group. Native apps keep the original cards.
+Enabling **Let Paseo fold tool calls** turns off smart grouping and vice versa.
 
 Grouping uses the mounted web rows in each chat pane. It cannot join unloaded history,
 rows hidden inside Paseo's own summaries, or cards across gaps in virtual history.
-The plugin keeps the timeline intact. Expand groups before searching their contents.
+The plugin keeps the timeline intact. Folded groups release the detail components, including
+image previews and code highlighting. Expand groups before searching their contents.
 
 ## Paseo tool-folding handoff
 
